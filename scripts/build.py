@@ -229,9 +229,7 @@ footer a:hover { border-bottom-color: var(--link); }
   position: absolute;
   top: 3.5rem;
   right: 1.5rem;
-  height: 76px;
-  display: flex;
-  align-items: center;
+  line-height: 0;
 }
 .vd-pet {
   display: block;
@@ -264,11 +262,32 @@ footer a:hover { border-bottom-color: var(--link); }
 .vd-pet.is-happy .vd-pet-eye::before { content: "^"; }
 .vd-pet.is-surprised .vd-pet-eye::before { content: "O"; }
 .vd-pet.is-wink .vd-pet-eye--l::before { content: "^"; }
-.vd-pet:focus-visible {
+.vd-pet:focus-visible,
+.vd-pet-bloub:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 6px;
   border-radius: 2px;
 }
+/* Bloub enhancement: keep the canvas's layout box while hidden so the
+   player's IntersectionObserver can report a ready frame, then reveal it.
+   The prompt pet stays visible until that frame and remains the fallback. */
+.vd-pet-bloub {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  line-height: 0;
+  cursor: pointer;
+  visibility: hidden;
+}
+.vd-pet-wrap.is-bloub .vd-pet-bloub { visibility: visible; }
+.vd-pet-wrap.is-bloub .vd-pet { display: none; }
+.vd-pet-bloub:focus-visible { border-radius: 12px; }
+.vd-pet-bloub-canvas { display: block; }
 @media (max-width: 700px) {
   .vd-pet { padding: 4px; }
   .vd-pet-face { font-size: 24px; }
@@ -547,7 +566,7 @@ def render(sections: list[dict[str, Any]], out_dir: Path, max_age_days: int) -> 
   <h1>Compare Cloud<span class="accent-dot">.</span></h1>
   <p class="standfirst">Equivalent managed services across the three major clouds and the three major data platforms — mapped in plain YAML, re-verified monthly by an automated link checker, and corrected in the open.</p>
   <p class="byline">Maintained by <a href="https://github.com/soyomarvaldezg" target="_blank" rel="noopener">@soyomarvaldezg</a><span class="sep">·</span><a href="https://links.soyomarvaldezg.com" target="_blank" rel="noopener">links.soyomarvaldezg.com</a><span class="sep">·</span><a href="https://github.com/soyomarvaldezg/compare-cloud" target="_blank" rel="noopener">source &amp; data</a></p>
-  <div class="vd-pet-wrap">
+  <div class="vd-pet-wrap" data-vd-bloub-pet data-vd-bloub-size="96" data-vd-bloub-compact-size="72">
     <button class="vd-pet" type="button" data-vd-pet aria-label="ValdezData mascot. Click to see its reactions.">
       <span class="vd-pet-face" aria-hidden="true">
         <span class="vd-pet-chev"></span>
@@ -555,6 +574,9 @@ def render(sections: list[dict[str, Any]], out_dir: Path, max_age_days: int) -> 
           <span class="vd-pet-eye vd-pet-eye--l"></span><span class="vd-pet-mouth">_</span><span class="vd-pet-eye vd-pet-eye--r"></span>
         </span>
       </span>
+    </button>
+    <button class="vd-pet-bloub" type="button" data-vd-bloub-trigger aria-label="ValdezData mascot. Click to make it wink.">
+      <canvas class="vd-pet-bloub-canvas" data-vd-bloub-canvas aria-hidden="true"></canvas>
     </button>
   </div>
 </header>
@@ -573,6 +595,7 @@ def render(sections: list[dict[str, Any]], out_dir: Path, max_age_days: int) -> 
   <p>© {datetime.date.today().year} Omar Valdez · MIT License · <a href="https://github.com/soyomarvaldezg/compare-cloud" target="_blank" rel="noopener">github.com/soyomarvaldezg/compare-cloud</a></p>
 </footer>
 <script>{APP_JS}</script>
+<script type="module" src="assets/js/bloub-pet.js"></script>
 </body>
 </html>
 """
